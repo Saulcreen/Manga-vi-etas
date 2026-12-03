@@ -85,8 +85,14 @@ canvas{cursor:pointer}
 <select id="dir"><option value="rtl">Manga: derecha a izquierda</option><option value="ltr">Occidental: izquierda a derecha</option></select>
 <label class="row" for="cnt"><span>Viñetas</span><output id="oc"></output></label>
 <input id="cnt" type="range" min="2" max="9" value="5">
-<label class="row" for="gap"><span>Separación</span><output id="og"></output></label>
-<input id="gap" type="range" min="8" max="48" value="22">
+<label class="row" for="gapR"><span>Separación entre filas</span><output id="og"></output></label>
+<input id="gapR" type="range" min="8" max="80" value="28">
+<label class="row" for="gapC"><span>Separación entre columnas</span><output id="oc2"></output></label>
+<input id="gapC" type="range" min="4" max="60" value="14">
+<label class="row" for="bm"><span>Margen de encuadernación (lomo)</span><output id="ob"></output></label>
+<input id="bm" type="range" min="0" max="120" value="20">
+<label for="bside">Lado del lomo</label>
+<select id="bside"><option value="auto">Automático (según la lectura)</option><option value="left">Izquierda</option><option value="right">Derecha</option></select>
 <label class="row" for="lw"><span>Grosor de línea</span><output id="ol"></output></label>
 <input id="lw" type="range" min="1" max="14" value="5">
 <label for="col">Color de línea</label>
@@ -122,7 +128,7 @@ canvas{cursor:pointer}
 <script>
 const $=id=>document.getElementById(id);
 const FMT={b5:[700,1000],h:[1000,700],sq:[900,900],strip:[600,1400]};
-let panels=[],W=700,H=1000,dlApi=null;
+let panels=[],W=700,H=1000,dlApi=null,bind={side:'right',w:0,band:0};
 
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function clip(poly,f){const o=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],fa=f(a),fb=f(b);if(fa>=0)o.push(a);if((fa>=0)!==(fb>=0)){const k=fa/(fa-fb);o.push([a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k])}}return o}
@@ -139,7 +145,7 @@ function gen(poly,n,o,r,top){
   t=Math.max(.25,Math.min(.75,t));
   const sl={dyn:.85,mix:.35,strip:.25,hero:.4,classic:0}[o.style]||0;
   const a=r()<sl?(r()<.5?-1:1)*(4+r()*11)*Math.PI/180:0;
-  const g=o.gap/2,c=[(bb[0]+bb[2])/2,(bb[1]+bb[3])/2];
+  const g=(horiz?o.gapR:o.gapC)/2,c=[(bb[0]+bb[2])/2,(bb[1]+bb[3])/2];
   let pt,d;
   if(horiz){pt=[c[0],bb[1]+t*h];d=[Math.cos(a),Math.sin(a)]}
   else{pt=[bb[0]+t*w,c[1]];d=[Math.sin(a),Math.cos(a)]}
@@ -162,8 +168,8 @@ function valid(ps,n,root){
 
 function build(){
   [W,H]=FMT[$('fmt').value];
-  const o={style:$('style').value,gap:+$('gap').value,rtl:$('dir').value==='rtl'},n=+$('cnt').value;
-  const m=Math.round(Math.min(W,H)*.045),root=[[m,m],[W-m,m],[W-m,H-m],[m,H-m]];
+  const o={style:$('style').value,gapR:+$('gapR').value,gapC:+$('gapC').value,rtl:$('dir').value==='rtl'},n=+$('cnt').value;
+  const m=Math.round(Math.min(W,H)*.045),bm=+$('bm').value,bs=$('bside').value,side=bs==='auto'?(o.rtl?'right':'left'):bs,xl=m+(side==='left'?bm:0),xr=W-m-(side==='right'?bm:0),root=[[xl,m],[xr,m],[xr,H-m],[xl,H-m]];bind={side,w:bm,band:m+bm};
   const r=rng(+$('seed').value||0);
   let best=null;
   for(let i=0;i<200;i++){const ps=gen(root,n,o,r,1);if(ps&&valid(ps,n,root)){best=ps;break}if(ps&&!best)best=ps}
@@ -182,23 +188,22 @@ function render(ctx,sc,nums,fl2){
     panels.forEach((p,i)=>{const cx=p.reduce((s,q)=>s+q[0],0)/p.length,cy=p.reduce((s,q)=>s+q[1],0)/p.length;ctx.fillText(i+1,cx*sc,cy*sc)});
   }
 }
-function draw(){const cv=$('cv');cv.width=W;cv.height=H;const ctx=cv.getContext('2d');render(ctx,1,$('nums').checked,true);if(sel>=0&&panels[sel]){ctx.save();ctx.setLineDash([14,10]);ctx.lineWidth=4;ctx.strokeStyle='#e8344e';ctx.beginPath();panels[sel].forEach((q,i)=>ctx[i?'lineTo':'moveTo'](q[0],q[1]));ctx.closePath();ctx.stroke();ctx.restore()}}
+function draw(){const cv=$('cv');cv.width=W;cv.height=H;const ctx=cv.getContext('2d');render(ctx,1,$('nums').checked,true);if(bind.w>0){ctx.fillStyle='rgba(232,52,78,.12)';ctx.fillRect(bind.side==='left'?0:W-bind.band,0,bind.band,H)}if(sel>=0&&panels[sel]){ctx.save();ctx.setLineDash([14,10]);ctx.lineWidth=4;ctx.strokeStyle='#e8344e';ctx.beginPath();panels[sel].forEach((q,i)=>ctx[i?'lineTo':'moveTo'](q[0],q[1]));ctx.closePath();ctx.stroke();ctx.restore()}}
 
 function newSeed(){$('seed').value=Math.floor(Math.random()*1e6)}
-function labels(){$('oc').textContent=$('cnt').value;$('og').textContent=$('gap').value+' px';$('ol').textContent=$('lw').value+' px';$('oz').textContent=$('fz').value+'%';$('ox').textContent=$('fx').value;$('oy').textContent=$('fy').value;document.querySelectorAll('input[type=range]').forEach(r=>r.style.setProperty('--p',(r.value-r.min)/(r.max-r.min)*100+'%'))}
+function labels(){$('oc').textContent=$('cnt').value;$('og').textContent=$('gapR').value+' px';$('oc2').textContent=$('gapC').value+' px';$('ob').textContent=$('bm').value+' px';$('ol').textContent=$('lw').value+' px';$('oz').textContent=$('fz').value+'%';$('ox').textContent=$('fx').value;$('oy').textContent=$('fy').value;document.querySelectorAll('input[type=range]').forEach(r=>r.style.setProperty('--p',(r.value-r.min)/(r.max-r.min)*100+'%'))}
 
-['fmt','style','dir','cnt','gap','seed'].forEach(id=>$(id).addEventListener('input',()=>{labels();build()}));
+['fmt','style','dir','cnt','gapR','gapC','bm','bside','seed'].forEach(id=>$(id).addEventListener('input',()=>{labels();build()}));
 ['lw','col','nums'].forEach(id=>$(id).addEventListener('input',()=>{labels();draw()}));
 $('gen').addEventListener('click',()=>{newSeed();build()});
 
 $('dl').addEventListener('click',()=>{
   const msg=$('msg');msg.textContent='';
-  if(!dlApi){msg.textContent='La descarga no está disponible en esta vista. Abre la página en el navegador.';return}
-  const sc=+$('res').value,c=document.createElement('canvas');c.width=W*sc;c.height=H*sc;
+    const sc=+$('res').value,c=document.createElement('canvas');c.width=W*sc;c.height=H*sc;
   render(c.getContext('2d'),sc,false,$('inc').value==='fills');
   c.toBlob(async b=>{
     if(!b){msg.textContent='No se pudo generar el PNG.';return}
-    try{await dlApi.save({filename:'vinetas-manga-'+$('seed').value+'.png',data:b});msg.textContent=$('inc').value==='fills'?'PNG listo: líneas con colores e imágenes.':'PNG listo: solo líneas, fondo transparente.'}
+    try{const fn='vinetas-manga-'+$('seed').value+'.png';if(dlApi)await dlApi.save({filename:fn,data:b});else{const u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download=fn;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}msg.textContent=$('inc').value==='fills'?'PNG listo: líneas con colores e imágenes.':'PNG listo: solo líneas, fondo transparente.'}
     catch(e){msg.textContent=e&&e.code==='declined'?'Descarga cancelada.':'No se pudo guardar el archivo.'}
   },'image/png');
 });
@@ -239,7 +244,7 @@ function enhance(s){
 }
 document.querySelectorAll('select').forEach(enhance);
 newSeed();labels();build();
-(async()=>{try{dlApi=await claude.use('downloads')}catch(e){dlApi=null}})();
+(async()=>{try{dlApi=window.claude?await claude.use('downloads'):null}catch(e){dlApi=null}})();
 </script>
 </body>
 </html>
