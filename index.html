@@ -5,137 +5,152 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Generador de viñetas de manga</title>
 <style>
-:root{--bg:#f4f3ef;--card:#fff;--ink:#1b1b1f;--mut:#6b6b74;--line:#d9d8d2;--acc:#c8102e;--c1:#e9e9e9;--c2:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121214;--card:#1c1c20;--ink:#ececf0;--mut:#9a9aa6;--line:#33333a;--acc:#ff4d6a;--c1:#2a2a2e;--c2:#34343a;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#121214;--card:#1c1c20;--ink:#ececf0;--mut:#9a9aa6;--line:#33333a;--acc:#ff4d6a;--c1:#2a2a2e;--c2:#34343a;color-scheme:dark}
+:root{--bg:#f4f3ef;--pn:#fff;--ink:#1b1b1f;--mut:#6b6b74;--line:#d9d8d2;--acc:#c8102e;--c1:#e2e2e2;--c2:#fff;--ws:#dcdbd5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17171a;--pn:#1f1f24;--ink:#ececf0;--mut:#9a9aa6;--line:#34343b;--acc:#ff4d6a;--c1:#2a2a2e;--c2:#34343a;--ws:#101012;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17171a;--pn:#1f1f24;--ink:#ececf0;--mut:#9a9aa6;--line:#34343b;--acc:#ff4d6a;--c1:#2a2a2e;--c2:#34343a;--ws:#101012;color-scheme:dark}
 *{box-sizing:border-box}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-header{padding:22px 20px 6px;max-width:1100px;margin:auto}
-h1{margin:0;font-size:1.5rem;letter-spacing:-.01em}
-header p{margin:4px 0 0;color:var(--mut)}
-main{max-width:1100px;margin:auto;padding:14px 20px 28px;display:grid;grid-template-columns:300px 1fr;gap:18px;align-items:start}
-@media (max-width:760px){main{grid-template-columns:1fr}}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
-label{display:block;font-size:.8rem;font-weight:600;color:var(--mut);margin:12px 0 4px}
-label:first-child{margin-top:0}
-select,input[type=number]{width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
-input[type=range]{width:100%;accent-color:var(--acc)}
-input[type=color]{width:100%;height:36px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:2px}
-.row{display:flex;justify-content:space-between;align-items:center}
-.row output{font-weight:600;color:var(--ink);font-size:.85rem}
-.chk{display:flex;gap:8px;align-items:center;margin-top:14px;font-size:.88rem;color:var(--ink);font-weight:500}
-button{font:inherit;font-weight:600;border-radius:10px;border:0;padding:11px 14px;cursor:pointer;width:100%}
-.main{background:var(--acc);color:#fff;margin-top:16px}
-.sec{background:var(--bg);color:var(--ink);border:1px solid var(--line);margin-top:8px}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.stage{display:flex;flex-direction:column;align-items:center;gap:10px}
-.sheet{background-color:var(--c2);background-image:linear-gradient(45deg,var(--c1) 25%,transparent 25%,transparent 75%,var(--c1) 75%),linear-gradient(45deg,var(--c1) 25%,transparent 25%,transparent 75%,var(--c1) 75%);background-size:20px 20px;background-position:0 0,10px 10px;border:1px solid var(--line);border-radius:6px;max-width:100%;line-height:0;overflow:hidden}
-canvas{max-width:100%;max-height:78vh;height:auto;width:auto}
-#info,#msg{margin:0;color:var(--mut);font-size:.85rem;text-align:center}
-select,input[type=number]{border-radius:10px;padding:10px 12px;transition:border-color .15s}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:13px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+.app{display:grid;height:100dvh;grid-template-columns:250px minmax(0,1fr) 272px;grid-template-rows:48px minmax(0,1fr) 28px;grid-template-areas:"top top top" "l st r" "sb sb sb";padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.top{grid-area:top;display:flex;align-items:center;gap:10px;padding:0 12px;background:var(--pn);border-bottom:1px solid var(--line)}
+.top h1{flex:1;margin:0;font-size:14px;font-weight:800;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .sd{margin:0;display:flex;align-items:center;gap:6px;color:var(--mut);font-weight:600;font-size:12px}
+.top input[type=number]{width:96px}
+.tb{width:38px;height:36px;padding:0;margin:0;display:flex;align-items:center;justify-content:center}
+.tb svg{width:22px;height:22px;stroke-width:3.2;stroke-linecap:square;stroke-linejoin:miter;stroke-miterlimit:10;filter:drop-shadow(2px 2px 0 rgba(0,0,0,.5))}
+.side{overflow-y:auto;padding:6px;background:var(--pn)}
+.l{grid-area:l;border-right:1px solid var(--line)}
+.r{grid-area:r;border-left:1px solid var(--line)}
+details{border:1px solid var(--line);border-radius:10px;margin-bottom:6px;background:var(--bg)}
+summary{list-style:none;cursor:pointer;padding:8px 10px;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);display:flex;justify-content:space-between;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:6px;height:6px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(-45deg);transition:transform .15s}
+details[open]>summary::after{transform:rotate(45deg)}
+.g{padding:0 10px 10px}
+label{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:600;color:var(--mut);margin:8px 0 3px}
+.g>label:first-child{margin-top:0}
+output{color:var(--ink);font-weight:700}
+.stage{grid-area:st;background:var(--ws);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.sheet{background-color:var(--c2);background-image:linear-gradient(45deg,var(--c1) 25%,transparent 25%,transparent 75%,var(--c1) 75%),linear-gradient(45deg,var(--c1) 25%,transparent 25%,transparent 75%,var(--c1) 75%);background-size:20px 20px;background-position:0 0,10px 10px;box-shadow:0 6px 26px rgba(0,0,0,.4);line-height:0}
+canvas{display:block;cursor:pointer}
+.status{grid-area:sb;display:flex;gap:16px;align-items:center;padding:0 12px;background:var(--pn);border-top:1px solid var(--line);color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden}
+.status p{margin:0}
+select,input[type=number]{width:100%;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;transition:border-color .15s}
 input[type=number]:hover,input[type=number]:focus{border-color:var(--acc)}
 .nat{display:none}
 .dd{position:relative}
-.ddb{width:100%;text-align:left;padding:10px 36px 10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:500;position:relative}
-.ddb::after{content:"";position:absolute;right:14px;top:50%;width:7px;height:7px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:translateY(-70%) rotate(45deg)}
+.ddb{width:100%;text-align:left;padding:7px 30px 7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:500;position:relative}
+.ddb::after{content:"";position:absolute;right:12px;top:50%;width:6px;height:6px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:translateY(-70%) rotate(45deg)}
 .ddb:hover,.ddb[aria-expanded=true]{border-color:var(--acc);filter:none}
-.ddl{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 6px);margin:0;padding:6px;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.28)}
-.ddl li{padding:9px 10px;border-radius:8px;cursor:pointer;font-size:.92rem}
+.ddl{position:absolute;z-index:50;left:0;right:0;top:calc(100% + 4px);margin:0;padding:5px;list-style:none;background:var(--pn);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.ddl li{padding:7px 9px;border-radius:6px;cursor:pointer}
 .ddl li:hover,.ddl li:focus{background:color-mix(in srgb,var(--acc) 16%,transparent);outline:0}
 .ddl li[aria-selected=true]{color:var(--acc);font-weight:700}
-input[type=range]{-webkit-appearance:none;appearance:none;height:22px;background:transparent;--p:50%;cursor:pointer}
-input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--acc) var(--p),var(--line) var(--p))}
-input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:var(--line)}
-input[type=range]::-moz-range-progress{height:6px;border-radius:6px;background:var(--acc)}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--card);border:3px solid var(--acc);margin-top:-6px;box-shadow:0 1px 4px rgba(0,0,0,.3)}
-input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--card);border:3px solid var(--acc)}
-input[type=color]{-webkit-appearance:none;appearance:none;width:44px;height:44px;padding:0;overflow:hidden;cursor:pointer;border:2px solid var(--mut);border-radius:10px;background:conic-gradient(from 0deg,#ff2d2d,#ffb300,#ffee00,#2de24a,#18c8ff,#4a5bff,#c13dff,#ff2d8a,#ff2d2d);transition:border-color .15s,transform .1s}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:20px;margin:0;background:transparent;--p:50%;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:5px;background:linear-gradient(90deg,var(--acc) var(--p),var(--line) var(--p))}
+input[type=range]::-moz-range-track{height:5px;border-radius:5px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:5px;border-radius:5px;background:var(--acc)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--pn);border:3px solid var(--acc);margin-top:-5.5px}
+input[type=range]::-moz-range-thumb{width:10px;height:10px;border-radius:50%;background:var(--pn);border:3px solid var(--acc)}
+input[type=color]{-webkit-appearance:none;appearance:none;width:38px;height:38px;padding:0;overflow:hidden;cursor:pointer;border:2px solid var(--mut);border-radius:9px;background:conic-gradient(from 0deg,#ff2d2d,#ffb300,#ffee00,#2de24a,#18c8ff,#4a5bff,#c13dff,#ff2d8a,#ff2d2d);transition:border-color .15s,transform .1s}
 input[type=color]:hover{border-color:var(--acc);transform:scale(1.05)}
 input[type=color]::-webkit-color-swatch-wrapper,input[type=color]::-webkit-color-swatch{padding:0;opacity:0}
 input[type=color]::-moz-color-swatch{opacity:0}
 .cw{display:flex;align-items:center;gap:10px}
-.cw output{font-weight:600;font-size:.85rem;font-variant-numeric:tabular-nums}
-.grid2 button{height:44px}
-.chk input:disabled{opacity:.4;cursor:not-allowed}
-.hint{margin:6px 0 0;color:var(--mut);font-size:.8rem}
-.chk input{-webkit-appearance:none;appearance:none;width:20px;height:20px;border-radius:6px;border:2px solid var(--line);background:var(--bg);display:grid;place-content:center;flex:none;cursor:pointer}
+.cw output{font-size:12px;font-variant-numeric:tabular-nums}
+.chk{justify-content:flex-start;gap:8px;margin-top:10px;color:var(--ink);font-weight:500;cursor:pointer}
+.chk input{-webkit-appearance:none;appearance:none;width:18px;height:18px;border-radius:5px;border:2px solid var(--line);background:var(--bg);display:grid;place-content:center;flex:none;cursor:pointer;margin:0}
 .chk input:checked{background:var(--acc);border-color:var(--acc)}
-.chk input:checked::after{content:"";width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
-button{transition:transform .1s,filter .15s,border-color .15s}
+.chk input:checked::after{content:"";width:4px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.chk input:disabled{opacity:.4;cursor:not-allowed}
+.hint{margin:6px 0 0;color:var(--mut);font-size:11.5px}
+button{font:inherit;font-weight:600;border-radius:8px;border:0;padding:8px 10px;cursor:pointer;transition:transform .1s,filter .15s,border-color .15s}
 button:hover{filter:brightness(1.1)}
+button:active{transform:scale(.97)}
+.main{background:var(--acc);color:#fff}
+.sec{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
 .sec:hover{border-color:var(--acc);filter:none}
-button:active{transform:scale(.98)}
-canvas{cursor:pointer}
-.acts{display:flex;gap:8px;margin-top:16px}
-.acts button{display:flex;align-items:center;justify-content:center;margin:0;height:44px;flex:1}
-.acts svg{width:24px;height:24px;flex:none;stroke-width:3.2;stroke-linecap:square;stroke-linejoin:miter;stroke-miterlimit:10;filter:drop-shadow(2px 2px 0 rgba(0,0,0,.5))}
-.ed{width:100%}
-#edhint{margin:0;color:var(--mut);text-align:center}
-.edt{margin:0 0 4px;font-weight:700}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
-.grid2 button{margin:0;height:40px}
-.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.btns button{flex:1;margin:0;min-width:120px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.edt{margin:0 0 6px;font-weight:700}
+.grid2{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:end}
+.grid2 button{height:38px}
+.btns{display:flex;gap:6px;margin-top:10px}
+.btns button{flex:1;min-width:0;padding:7px 4px;font-size:11.5px}
+@media (max-width:820px){
+body{overflow:auto}
+.app{display:block;height:auto}
+.top{position:sticky;top:0;z-index:30}
+.stage{position:sticky;top:48px;z-index:20;height:52dvh}
+.side{overflow:visible;border:0}
+.status{position:sticky;bottom:0}
+}
 </style>
 </head>
 <body>
-<header>
+<div class="app">
+<header class="top">
 <h1>Generador de viñetas de manga</h1>
-<p>Crea distribuciones de viñetas claras y variadas. Se descargan en PNG con solo las líneas; el resto queda transparente.</p>
+<label class="sd" for="seed">Semilla <input id="seed" type="number" min="0" step="1"></label>
+<button class="main tb" id="gen" type="button" title="Generar otra distribución" aria-label="Generar otra distribución"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M21 12L19 17L14 21L8 21L4 17L3 12L5 7L9 4L15 4L20 8"/><path d="M21 3v6h-6"/></svg></button>
+<button class="sec tb" id="dl" type="button" title="Descargar PNG" aria-label="Descargar PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M12 4v10"/><path d="M6 9l6 7 6-7"/><path d="M3 22l2-2.5 2 2.5 2-2.5 2 2.5 2-2.5 2 2.5 2-2.5 2 2.5 2-2.5"/></svg></button>
 </header>
-<main>
-<section class="panel" aria-label="Opciones">
-<label for="fmt">Formato de página</label>
-<select id="fmt"><option value="b5">Página vertical (7:10)</option><option value="h">Horizontal (10:7)</option><option value="sq">Cuadrado</option><option value="strip">Tira vertical (webtoon)</option></select>
-<label for="style">Estilo de distribución</label>
-<select id="style"><option value="mix">Mixto (recomendado)</option><option value="classic">Clásico (cortes rectos)</option><option value="dyn">Dinámico (diagonales)</option><option value="hero">Viñeta protagonista</option></select>
-<label for="dir">Orden de lectura</label>
+<aside class="side l" aria-label="Herramientas de distribución">
+<details open><summary>Página</summary><div class="g">
+<label for="fmt">Formato</label>
+<select id="fmt"><option value="b5">Vertical (7:10)</option><option value="h">Horizontal (10:7)</option><option value="sq">Cuadrado</option><option value="strip">Tira vertical (webtoon)</option></select>
+<label for="style">Estilo</label>
+<select id="style"><option value="mix">Mixto (recomendado)</option><option value="classic">Clásico (rectos)</option><option value="dyn">Dinámico (diagonales)</option><option value="hero">Viñeta protagonista</option></select>
+<label for="dir">Lectura</label>
 <select id="dir"><option value="rtl">Manga: derecha a izquierda</option><option value="ltr">Occidental: izquierda a derecha</option></select>
-<label class="row" for="cnt"><span>Viñetas</span><output id="oc"></output></label>
+</div></details>
+<details open><summary>Viñetas</summary><div class="g">
+<label for="cnt"><span>Cantidad</span><output id="oc"></output></label>
 <input id="cnt" type="range" min="2" max="9" value="5">
-<label class="row" for="gapR"><span>Separación entre filas</span><output id="og"></output></label>
+<label for="gapR"><span>Separación entre filas</span><output id="og"></output></label>
 <input id="gapR" type="range" min="8" max="80" value="28">
-<label class="row" for="gapC"><span>Separación entre columnas</span><output id="oc2"></output></label>
+<label for="gapC"><span>Separación entre columnas</span><output id="oc2"></output></label>
 <input id="gapC" type="range" min="4" max="60" value="14">
-<label class="row" for="bm"><span>Margen de encuadernación (lomo)</span><output id="ob"></output></label>
+<label for="bm"><span>Margen de encuadernación</span><output id="ob"></output></label>
 <input id="bm" type="range" min="0" max="120" value="20">
 <label for="bside">Lado del lomo</label>
-<select id="bside"><option value="auto">Automático (según la lectura)</option><option value="left">Izquierda</option><option value="right">Derecha</option></select>
-<label class="row" for="lw"><span>Grosor de línea</span><output id="ol"></output></label>
+<select id="bside"><option value="auto">Automático (según lectura)</option><option value="left">Izquierda</option><option value="right">Derecha</option></select>
+</div></details>
+<details open><summary>Línea</summary><div class="g">
+<label for="lw"><span>Grosor</span><output id="ol"></output></label>
 <input id="lw" type="range" min="1" max="14" value="5">
-<label for="col">Color de línea</label>
+<label for="col">Color</label>
 <div class="cw"><input id="col" type="color" value="#111111"><output id="colv"></output></div>
-<label for="res">Resolución del PNG</label>
-<select id="res"><option value="1">Normal (1×)</option><option value="2" selected>Alta (2×)</option><option value="3">Muy alta (3×)</option></select>
-<label for="inc">Contenido del PNG</label>
-<select id="inc"><option value="lines">Solo líneas (transparente)</option><option value="fills">Líneas + colores e imágenes</option></select>
-<label class="chk"><input id="nums" type="checkbox" checked> Mostrar orden de lectura (solo vista previa)</label>
-<label for="seed">Semilla (repite un diseño)</label>
-<input id="seed" type="number" min="0" step="1">
-<div class="acts"><button class="main" id="gen" type="button" title="Generar otra distribución" aria-label="Generar otra distribución"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12L19 17L14 21L8 21L4 17L3 12L5 7L9 4L15 4L20 8"/><path d="M21 3v6h-6"/></svg></button>
-<button class="sec" id="dl" type="button" title="Descargar PNG transparente" aria-label="Descargar PNG transparente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M6 9l6 7 6-7"/><path d="M3 22l2-2.5 2 2.5 2-2.5 2 2.5 2-2.5 2 2.5 2-2.5 2 2.5 2-2.5"/></svg></button></div>
-</section>
-<section class="stage">
-<div class="sheet"><canvas id="cv" aria-label="Vista previa de las viñetas"></canvas></div>
-<p id="info"></p>
-<section class="panel ed" aria-label="Editar viñeta">
-<p id="edhint">Toca una viñeta en la vista previa para ponerle color o una imagen.</p>
+</div></details>
+</aside>
+<main class="stage" id="stage"><div class="sheet"><canvas id="cv" aria-label="Hoja de viñetas"></canvas></div></main>
+<aside class="side r" aria-label="Herramientas de viñeta y exportación">
+<details open><summary>Viñeta</summary><div class="g">
+<p class="hint" id="edhint" style="margin:0">Toca una viñeta de la hoja para ponerle color o una imagen.</p>
 <div id="edbody" hidden>
 <p class="edt" id="edname"></p>
-<div class="grid2"><div><label for="fc">Color de relleno</label><div class="cw"><input id="fc" type="color" value="#f2d28b"><output id="fcv"></output></div></div>
+<div class="grid2"><div><label for="fc">Color</label><div class="cw"><input id="fc" type="color" value="#f2d28b"><output id="fcv"></output></div></div>
 <div><label for="fib">Imagen</label><button class="sec" id="fib" type="button">Subir imagen</button><input id="fi" type="file" accept="image/*" hidden></div></div>
-<label class="row" for="fz"><span>Zoom</span><output id="oz"></output></label><input id="fz" type="range" min="100" max="300" value="100">
-<label class="row" for="fx"><span>Mover horizontal</span><output id="ox"></output></label><input id="fx" type="range" min="-100" max="100" value="0">
-<label class="row" for="fy"><span>Mover vertical</span><output id="oy"></output></label><input id="fy" type="range" min="-100" max="100" value="0">
-<label class="chk"><input id="fb" type="checkbox"> Romper el margen (llegar al borde de la página)</label>
+<label for="fz"><span>Zoom</span><output id="oz"></output></label><input id="fz" type="range" min="100" max="300" value="100">
+<label for="fx"><span>Mover horizontal</span><output id="ox"></output></label><input id="fx" type="range" min="-100" max="100" value="0">
+<label for="fy"><span>Mover vertical</span><output id="oy"></output></label><input id="fy" type="range" min="-100" max="100" value="0">
+<label class="chk"><input id="fb" type="checkbox"> Romper el margen</label>
 <p class="hint" id="fbh" hidden>Esta viñeta no toca el margen de la página, así que no puede salirse.</p>
 <div class="btns"><button class="sec" id="rc" type="button">Quitar color</button><button class="sec" id="ri" type="button">Quitar imagen</button><button class="sec" id="ra" type="button">Limpiar todas</button></div>
 </div>
-</section>
-<p id="msg" aria-live="polite"></p>
-</section>
-</main>
+</div></details>
+<details open><summary>Exportar</summary><div class="g">
+<label for="res">Resolución</label>
+<select id="res"><option value="1">Normal (1×)</option><option value="2" selected>Alta (2×)</option><option value="3">Muy alta (3×)</option></select>
+<label for="inc">Contenido del PNG</label>
+<select id="inc"><option value="lines">Solo líneas (transparente)</option><option value="fills">Líneas + colores e imágenes</option></select>
+</div></details>
+<details open><summary>Vista</summary><div class="g">
+<label class="chk" style="margin-top:0"><input id="nums" type="checkbox" checked> Mostrar orden de lectura</label>
+<p class="hint">Los números y la franja rosada del lomo solo se ven en pantalla, no en el PNG.</p>
+</div></details>
+</aside>
+<footer class="status"><p id="info"></p><p id="msg" aria-live="polite"></p></footer>
+</div>
 <script>
 const $=id=>document.getElementById(id);
 const FMT={b5:[700,1000],h:[1000,700],sq:[900,900],strip:[600,1400]};
@@ -208,7 +223,8 @@ function render(ctx,sc,nums,fl2){
     panels.forEach((p,i)=>{const cx=p.reduce((s,q)=>s+q[0],0)/p.length,cy=p.reduce((s,q)=>s+q[1],0)/p.length;ctx.fillText(i+1,cx*sc,cy*sc)});
   }
 }
-function draw(){const cv=$('cv');cv.width=W;cv.height=H;const ctx=cv.getContext('2d');render(ctx,1,$('nums').checked,true);if(bind.w>0){ctx.fillStyle='rgba(232,52,78,.12)';ctx.fillRect(bind.side==='left'?0:W-bind.band,0,bind.band,H)}if(sel>=0&&panels[sel]){ctx.save();ctx.setLineDash([14,10]);ctx.lineWidth=4;ctx.strokeStyle='#e8344e';ctx.beginPath();panels[sel].forEach((q,i)=>ctx[i?'lineTo':'moveTo'](q[0],q[1]));ctx.closePath();ctx.stroke();ctx.restore()}}
+function fit(){const st=$('stage'),k=Math.max(.1,Math.min((st.clientWidth-28)/W,(st.clientHeight-28)/H)),c=$('cv');c.style.width=Math.floor(W*k)+'px';c.style.height=Math.floor(H*k)+'px'}
+function draw(){const cv=$('cv');cv.width=W;cv.height=H;fit();const ctx=cv.getContext('2d');render(ctx,1,$('nums').checked,true);if(bind.w>0){ctx.fillStyle='rgba(232,52,78,.12)';ctx.fillRect(bind.side==='left'?0:W-bind.band,0,bind.band,H)}if(sel>=0&&panels[sel]){ctx.save();ctx.setLineDash([14,10]);ctx.lineWidth=4;ctx.strokeStyle='#e8344e';ctx.beginPath();panels[sel].forEach((q,i)=>ctx[i?'lineTo':'moveTo'](q[0],q[1]));ctx.closePath();ctx.stroke();ctx.restore()}}
 
 function newSeed(){$('seed').value=Math.floor(Math.random()*1e6)}
 function labels(){$('oc').textContent=$('cnt').value;$('og').textContent=$('gapR').value+' px';$('oc2').textContent=$('gapC').value+' px';$('ob').textContent=$('bm').value+' px';$('colv').textContent=$('col').value.toUpperCase();$('fcv').textContent=$('fc').value.toUpperCase();$('ol').textContent=$('lw').value+' px';$('oz').textContent=$('fz').value+'%';$('ox').textContent=$('fx').value;$('oy').textContent=$('fy').value;document.querySelectorAll('input[type=range]').forEach(r=>r.style.setProperty('--p',(r.value-r.min)/(r.max-r.min)*100+'%'))}
@@ -260,12 +276,13 @@ function enhance(s){
   const close=()=>{ul.hidden=true;b.setAttribute('aria-expanded','false')};
   const sync=()=>{b.textContent=s.options[s.selectedIndex].text;[...ul.children].forEach((li,i)=>li.setAttribute('aria-selected',i===s.selectedIndex))};
   [...s.options].forEach((o,i)=>{const li=document.createElement('li');li.setAttribute('role','option');li.tabIndex=-1;li.textContent=o.text;li.addEventListener('click',()=>{s.selectedIndex=i;s.dispatchEvent(new Event('input',{bubbles:true}));sync();close();b.focus()});ul.appendChild(li)});
-  b.addEventListener('click',()=>{if(ul.hidden){ul.hidden=false;b.setAttribute('aria-expanded','true');ul.children[s.selectedIndex].focus()}else close()});
+  b.addEventListener('click',()=>{if(ul.hidden){ul.hidden=false;const rc=b.getBoundingClientRect();ul.style.cssText='position:fixed;left:'+rc.left+'px;top:'+(rc.bottom+4)+'px;width:'+rc.width+'px;right:auto';b.setAttribute('aria-expanded','true');ul.children[s.selectedIndex].focus()}else close()});
   ul.addEventListener('keydown',e=>{const li=[...ul.children],i=li.indexOf(document.activeElement);if(e.key==='ArrowDown'){li[Math.min(i+1,li.length-1)].focus();e.preventDefault()}else if(e.key==='ArrowUp'){li[Math.max(i-1,0)].focus();e.preventDefault()}else if(e.key==='Enter'||e.key===' '){li[i].click();e.preventDefault()}else if(e.key==='Escape'){close();b.focus()}});
-  document.addEventListener('click',e=>{if(!w.contains(e.target))close()});
+  document.addEventListener('click',e=>{if(!w.contains(e.target))close()});document.addEventListener('scroll',close,true);
   sync();
 }
 document.querySelectorAll('select').forEach(enhance);
+if(window.ResizeObserver)new ResizeObserver(fit).observe($('stage'));else addEventListener('resize',fit);
 newSeed();labels();build();
 (async()=>{try{dlApi=window.claude?await claude.use('downloads'):null}catch(e){dlApi=null}})();
 </script>
